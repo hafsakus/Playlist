@@ -11,14 +11,13 @@ namespace Playlist
     {
         private readonly MuzikPlatformuYoneticisi _yonetici;
 
-        // Tema Renkleri (Açık Lavanta & Koyu Mor)
-        private readonly Color _renkArkaPlan = Color.FromArgb(245, 243, 255);      // #F5F3FF
+        private readonly Color _renkArkaPlan = Color.FromArgb(245, 243, 255);     
         private readonly Color _renkKart = Color.White;
-        private readonly Color _renkKoyuMor = Color.FromArgb(46, 16, 101);          // #2E1065
-        private readonly Color _renkPlayerBar = Color.FromArgb(30, 27, 75);        // #1E1B4B
-        private readonly Color _renkAnaMor = Color.FromArgb(124, 58, 237);         // #7C3AED
-        private readonly Color _renkAcikLila = Color.FromArgb(237, 233, 254);      // #EDE9FE
-        private readonly Color _renkSecimLila = Color.FromArgb(221, 214, 254);     // #DDD6FE
+        private readonly Color _renkKoyuMor = Color.FromArgb(46, 16, 101);         
+        private readonly Color _renkPlayerBar = Color.FromArgb(30, 27, 75);      
+        private readonly Color _renkAnaMor = Color.FromArgb(124, 58, 237);        
+        private readonly Color _renkAcikLila = Color.FromArgb(237, 233, 254);      
+        private readonly Color _renkSecimLila = Color.FromArgb(221, 214, 254);     
         private readonly Color _renkKoyuMetin = Color.FromArgb(30, 27, 75);
 
         private CheckBox _chkPremium;
@@ -30,6 +29,8 @@ namespace Playlist
         private TextBox _txtAra;
         private ComboBox _cmbTurFiltre;
         private DataGridView _dgvKutuphane;
+        private DataGridView _dgvListeOzeti;
+        private Label _lblGenelToplam;
 
         private ComboBox _cmbYeniTur;
         private TextBox _txtBaslik;
@@ -65,8 +66,8 @@ namespace Playlist
         {
             this.Controls.Clear();
             this.Text = "Playlist — Dijital Ses & Müzik Platformu (OOP)";
-            this.Size = new Size(1340, 780);
-            this.MinimumSize = new Size(1180, 700);
+            this.Size = new Size(1280, 720);
+            this.MinimumSize = new Size(1140, 680);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.BackColor = _renkArkaPlan;
             this.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
@@ -75,7 +76,7 @@ namespace Playlist
             Panel pnlUst = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 56,
+                Height = 52,
                 BackColor = _renkKoyuMor,
                 Padding = new Padding(18, 0, 18, 0)
             };
@@ -106,13 +107,13 @@ namespace Playlist
             pnlUst.Controls.Add(lblLogo);
             pnlUst.Controls.Add(_chkPremium);
 
-            // 2. ALT OYNATICI ÇUBUĞU (TableLayoutPanel ile taşmasız)
+           
             Panel pnlAlt = new Panel
             {
                 Dock = DockStyle.Bottom,
-                Height = 78,
+                Height = 96,
                 BackColor = _renkPlayerBar,
-                Padding = new Padding(16, 8, 16, 8)
+                Padding = new Padding(18, 8, 18, 8)
             };
 
             TableLayoutPanel tlpPlayer = new TableLayoutPanel
@@ -121,18 +122,26 @@ namespace Playlist
                 ColumnCount = 3,
                 RowCount = 1
             };
-            tlpPlayer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42F));
-            tlpPlayer.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 185F));
-            tlpPlayer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 58F));
+            tlpPlayer.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpPlayer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 39F));
+            tlpPlayer.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 190F));
+            tlpPlayer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 61F));
 
-            Panel pnlCalanBilgi = new Panel { Dock = DockStyle.Fill };
+            TableLayoutPanel tlpCalanBilgi = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 2
+            };
+            tlpCalanBilgi.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            tlpCalanBilgi.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+
             _lblCalanBaslik = new Label
             {
                 Text = "Şu an çalan içerik yok",
                 ForeColor = Color.White,
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold),
-                Dock = DockStyle.Top,
-                Height = 26,
+                Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.BottomLeft,
                 AutoEllipsis = true,
                 UseMnemonic = false
@@ -147,8 +156,8 @@ namespace Playlist
                 AutoEllipsis = true,
                 UseMnemonic = false
             };
-            pnlCalanBilgi.Controls.Add(_lblCalanDetay);
-            pnlCalanBilgi.Controls.Add(_lblCalanBaslik);
+            tlpCalanBilgi.Controls.Add(_lblCalanBaslik, 0, 0);
+            tlpCalanBilgi.Controls.Add(_lblCalanDetay, 0, 1);
 
             _btnOynatDuraklat = new Button
             {
@@ -158,49 +167,65 @@ namespace Playlist
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 Dock = DockStyle.Fill,
-                Margin = new Padding(10, 11, 10, 11),
-                Cursor = Cursors.Hand
+                Margin = new Padding(12, 16, 12, 16),
+                Cursor = Cursors.Hand,
+                UseMnemonic = false
             };
             _btnOynatDuraklat.FlatAppearance.BorderSize = 0;
             _btnOynatDuraklat.Click += BtnOynatDuraklat_Click;
 
-            Panel pnlIlerleme = new Panel { Dock = DockStyle.Fill, Padding = new Padding(10, 8, 4, 4) };
+            TableLayoutPanel tlpIlerleme = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 2,
+                Padding = new Padding(10, 0, 4, 0)
+            };
+            tlpIlerleme.RowStyles.Add(new RowStyle(SizeType.Percent, 52F));
+            tlpIlerleme.RowStyles.Add(new RowStyle(SizeType.Percent, 48F));
+
+            // Süre sayacı artık progress bar'ın ÜSTÜNDE net görünüyor
+            _lblSureSayac = new Label
+            {
+                Text = "00:00 / 00:00",
+                ForeColor = Color.FromArgb(237, 233, 254),
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.BottomRight,
+                Padding = new Padding(0, 0, 0, 3)
+            };
+
             _pbIlerleme = new ProgressBar
             {
                 Dock = DockStyle.Top,
                 Height = 16,
+                Margin = new Padding(0, 4, 0, 0),
                 Style = ProgressBarStyle.Continuous
             };
-            _lblSureSayac = new Label
-            {
-                Text = "00:00 / 00:00",
-                ForeColor = Color.FromArgb(221, 214, 254),
-                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.MiddleRight
-            };
-            pnlIlerleme.Controls.Add(_lblSureSayac);
-            pnlIlerleme.Controls.Add(_pbIlerleme);
 
-            tlpPlayer.Controls.Add(pnlCalanBilgi, 0, 0);
+            tlpIlerleme.Controls.Add(_lblSureSayac, 0, 0);
+            tlpIlerleme.Controls.Add(_pbIlerleme, 0, 1);
+
+            tlpPlayer.Controls.Add(tlpCalanBilgi, 0, 0);
             tlpPlayer.Controls.Add(_btnOynatDuraklat, 1, 0);
-            tlpPlayer.Controls.Add(pnlIlerleme, 2, 0);
+            tlpPlayer.Controls.Add(tlpIlerleme, 2, 0);
             pnlAlt.Controls.Add(tlpPlayer);
 
-            // 3. ANA 3 SÜTUNLU DÜZEN (TableLayoutPanel)
+            // 3. ANA 3 SÜTUNLU DÜZEN
             TableLayoutPanel tlpAna = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 5,
                 RowCount = 1,
-                Padding = new Padding(12),
+                Padding = new Padding(10),
                 BackColor = _renkArkaPlan
             };
-            tlpAna.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 275F)); // Sol Panel
-            tlpAna.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 10F));  // Boşluk
-            tlpAna.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));  // Orta Kütüphane
-            tlpAna.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 10F));  // Boşluk
-            tlpAna.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 290F)); // Sağ Ekleme Paneli
+            tlpAna.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpAna.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 275F));
+            tlpAna.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 10F));
+            tlpAna.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpAna.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 10F));
+            tlpAna.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 290F));
 
             // --- SOL PANEL: ÇALMA LİSTELERİ ---
             Panel pnlSol = KartOlustur();
@@ -210,8 +235,8 @@ namespace Playlist
             lblSolBaslik.Dock = DockStyle.Top;
             lblSolBaslik.Height = 28;
 
-            Panel pnlYeniListe = new Panel { Dock = DockStyle.Top, Height = 34, Padding = new Padding(0, 2, 0, 4) };
-            Button btnListeOlustur = MorButon("+ Oluştur", Point.Empty, new Size(82, 28), _renkAnaMor, Color.White);
+            Panel pnlYeniListe = new Panel { Dock = DockStyle.Top, Height = 36, Padding = new Padding(0, 2, 0, 6) };
+            Button btnListeOlustur = MorButon("+ Oluştur", Point.Empty, new Size(88, 28), _renkAnaMor, Color.White);
             btnListeOlustur.Dock = DockStyle.Right;
             btnListeOlustur.Click += BtnListeOlustur_Click;
 
@@ -227,7 +252,7 @@ namespace Playlist
             _lstCalmaListeleri = new ListBox
             {
                 Dock = DockStyle.Top,
-                Height = 105,
+                Height = 86,
                 BorderStyle = BorderStyle.FixedSingle,
                 BackColor = Color.FromArgb(250, 248, 255),
                 ForeColor = _renkKoyuMetin
@@ -240,7 +265,7 @@ namespace Playlist
                 ForeColor = _renkKoyuMor,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 Dock = DockStyle.Top,
-                Height = 26,
+                Height = 24,
                 TextAlign = ContentAlignment.BottomLeft
             };
 
@@ -251,10 +276,10 @@ namespace Playlist
             _lblListeOzet = new Label
             {
                 Dock = DockStyle.Bottom,
-                Height = 86,
+                Height = 112,
                 BackColor = _renkAcikLila,
                 ForeColor = _renkKoyuMor,
-                Padding = new Padding(8, 6, 8, 6),
+                Padding = new Padding(8, 7, 8, 7),
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
                 UseMnemonic = false,
                 Text = "Liste Özeti:\nİçerik: 0 | Süre: 00:00"
@@ -268,7 +293,6 @@ namespace Playlist
                 ForeColor = _renkKoyuMetin
             };
 
-            // Dock ekleme sırası önemli: Fill en son eklenir
             pnlSol.Controls.Add(_lstSeciliListeIcerikleri);
             pnlSol.Controls.Add(new Panel { Dock = DockStyle.Bottom, Height = 6 });
             pnlSol.Controls.Add(_lblListeOzet);
@@ -279,7 +303,7 @@ namespace Playlist
             pnlSol.Controls.Add(pnlYeniListe);
             pnlSol.Controls.Add(lblSolBaslik);
 
-            // --- ORTA PANEL: KÜTÜPHANE & AKSİYON BUTONLARI ---
+            // --- ORTA PANEL: KÜTÜPHANE + AKSİYONLAR + ÇALMA LİSTELERİ ÖZETİ ---
             Panel pnlOrta = KartOlustur();
             pnlOrta.Padding = new Padding(12);
 
@@ -287,7 +311,7 @@ namespace Playlist
             lblOrtaBaslik.Dock = DockStyle.Top;
             lblOrtaBaslik.Height = 28;
 
-            Panel pnlArama = new Panel { Dock = DockStyle.Top, Height = 34, Padding = new Padding(0, 2, 0, 4) };
+            Panel pnlArama = new Panel { Dock = DockStyle.Top, Height = 36, Padding = new Padding(0, 2, 0, 6) };
             _cmbTurFiltre = new ComboBox
             {
                 Dock = DockStyle.Right,
@@ -309,7 +333,51 @@ namespace Playlist
             pnlArama.Controls.Add(new Panel { Dock = DockStyle.Right, Width = 8 });
             pnlArama.Controls.Add(_cmbTurFiltre);
 
-            // Alt 4 Aksiyon Butonu (Eşit 4 Sütun - Asla Taşmaz)
+            // Orta Alt Özet Bölümü (Çalma Listeleri Süre / dk / MB / Telif Tablosu + Genel Toplam)
+            Panel pnlListeOzetiAlani = new Panel
+            {
+                Dock = DockStyle.Bottom,
+                Height = 152,
+                Padding = new Padding(0, 4, 0, 0)
+            };
+
+            Label lblOzetTabloBaslik = new Label
+            {
+                Text = "Çalma Listeleri Süre ve Maliyet Özeti (satıra tıklayarak seç)",
+                ForeColor = _renkKoyuMor,
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                Dock = DockStyle.Top,
+                Height = 24,
+                UseMnemonic = false
+            };
+
+            _lblGenelToplam = new Label
+            {
+                Dock = DockStyle.Bottom,
+                Height = 28,
+                BackColor = _renkAcikLila,
+                ForeColor = _renkKoyuMor,
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleCenter,
+                UseMnemonic = false,
+                Text = "Kütüphane Toplamı hesaplanıyor..."
+            };
+
+            _dgvListeOzeti = TabloOlustur(30, 26);
+            _dgvListeOzeti.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Çalma Listesi", DataPropertyName = "Ad", FillWeight = 145 });
+            _dgvListeOzeti.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "İçerik", DataPropertyName = "IcerikSayisi", FillWeight = 60 });
+            _dgvListeOzeti.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Toplam Süre", DataPropertyName = "ToplamSure", FillWeight = 85 });
+            _dgvListeOzeti.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Süre (dk)", DataPropertyName = "ToplamSureDakika", FillWeight = 72 });
+            _dgvListeOzeti.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Boyut (MB)", DataPropertyName = "ToplamBoyutMB", FillWeight = 82 });
+            _dgvListeOzeti.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Telif (₺)", DataPropertyName = "ToplamTelif", FillWeight = 76 });
+            _dgvListeOzeti.CellClick += DgvListeOzeti_CellClick;
+
+            pnlListeOzetiAlani.Controls.Add(_dgvListeOzeti);
+            pnlListeOzetiAlani.Controls.Add(new Panel { Dock = DockStyle.Bottom, Height = 5 });
+            pnlListeOzetiAlani.Controls.Add(_lblGenelToplam);
+            pnlListeOzetiAlani.Controls.Add(lblOzetTabloBaslik);
+
+            // Orta Aksiyon Butonları
             TableLayoutPanel tlpAksiyon = new TableLayoutPanel
             {
                 Dock = DockStyle.Bottom,
@@ -346,41 +414,20 @@ namespace Playlist
             tlpAksiyon.Controls.Add(btnIndir, 2, 0);
             tlpAksiyon.Controls.Add(btnDetay, 3, 0);
 
-            _dgvKutuphane = new DataGridView
-            {
-                Dock = DockStyle.Fill,
-                BackgroundColor = Color.White,
-                BorderStyle = BorderStyle.FixedSingle,
-                AllowUserToAddRows = false,
-                AllowUserToDeleteRows = false,
-                ReadOnly = true,
-                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-                MultiSelect = false,
-                RowHeadersVisible = false,
-                AutoGenerateColumns = false,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                EnableHeadersVisualStyles = false
-            };
-
-            _dgvKutuphane.ColumnHeadersDefaultCellStyle.BackColor = _renkAcikLila;
-            _dgvKutuphane.ColumnHeadersDefaultCellStyle.ForeColor = _renkKoyuMor;
-            _dgvKutuphane.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            _dgvKutuphane.ColumnHeadersHeight = 32;
-            _dgvKutuphane.DefaultCellStyle.SelectionBackColor = _renkSecimLila;
-            _dgvKutuphane.DefaultCellStyle.SelectionForeColor = _renkKoyuMetin;
-            _dgvKutuphane.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(250, 248, 255);
-            _dgvKutuphane.RowTemplate.Height = 28;
-
+            // Ana Kütüphane Tablosu
+            _dgvKutuphane = TabloOlustur(40, 28);
             _dgvKutuphane.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tür", DataPropertyName = "TurAdi", FillWeight = 70 });
             _dgvKutuphane.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Başlık", DataPropertyName = "Baslik", FillWeight = 135 });
             _dgvKutuphane.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Sanatçı / Yazar", DataPropertyName = "Sanatci", FillWeight = 115 });
             _dgvKutuphane.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Süre", DataPropertyName = "SureFormatli", FillWeight = 62 });
             _dgvKutuphane.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Dinlenme", DataPropertyName = "DinlenmeSayisi", FillWeight = 68 });
-            _dgvKutuphane.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Telif (₺)", DataPropertyName = "TelifGeliri", FillWeight = 68 });
-            _dgvKutuphane.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Boyut (MB)", DataPropertyName = "CevrimdisiBoyutMB", FillWeight = 72 });
+            _dgvKutuphane.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Telif (₺)", DataPropertyName = "TelifGeliri", FillWeight = 70 });
+            _dgvKutuphane.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Boyut (MB)", DataPropertyName = "CevrimdisiBoyutMB", FillWeight = 82 });
 
             pnlOrta.Controls.Add(_dgvKutuphane);
             pnlOrta.Controls.Add(tlpAksiyon);
+            pnlOrta.Controls.Add(new Panel { Dock = DockStyle.Bottom, Height = 8 });
+            pnlOrta.Controls.Add(pnlListeOzetiAlani);
             pnlOrta.Controls.Add(pnlArama);
             pnlOrta.Controls.Add(lblOrtaBaslik);
 
@@ -450,7 +497,7 @@ namespace Playlist
             _lblDurum = new Label
             {
                 Location = new Point(12, 410),
-                Size = new Size(260, 82),
+                Size = new Size(260, 74),
                 BackColor = Color.FromArgb(250, 248, 255),
                 ForeColor = _renkKoyuMor,
                 Padding = new Padding(8),
@@ -485,6 +532,37 @@ namespace Playlist
                 BackColor = _renkKart,
                 BorderStyle = BorderStyle.FixedSingle
             };
+        }
+
+        private DataGridView TabloOlustur(int baslikYuksekligi, int satirYuksekligi)
+        {
+            DataGridView dgv = new DataGridView
+            {
+                Dock = DockStyle.Fill,
+                BackgroundColor = Color.White,
+                BorderStyle = BorderStyle.FixedSingle,
+                AllowUserToAddRows = false,
+                AllowUserToDeleteRows = false,
+                ReadOnly = true,
+                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+                MultiSelect = false,
+                RowHeadersVisible = false,
+                AutoGenerateColumns = false,
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+                EnableHeadersVisualStyles = false,
+                ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing,
+                ColumnHeadersHeight = baslikYuksekligi
+            };
+
+            dgv.ColumnHeadersDefaultCellStyle.BackColor = _renkAcikLila;
+            dgv.ColumnHeadersDefaultCellStyle.ForeColor = _renkKoyuMor;
+            dgv.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            dgv.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            dgv.DefaultCellStyle.SelectionBackColor = _renkSecimLila;
+            dgv.DefaultCellStyle.SelectionForeColor = _renkKoyuMetin;
+            dgv.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(250, 248, 255);
+            dgv.RowTemplate.Height = satirYuksekligi;
+            return dgv;
         }
 
         private Label BolumBasligi(string metin)
@@ -545,6 +623,17 @@ namespace Playlist
 
             _dgvKutuphane.DataSource = null;
             _dgvKutuphane.DataSource = _yonetici.FiltreleVeAra(aranan, filtre);
+
+            if (_lblGenelToplam != null)
+                _lblGenelToplam.Text = _yonetici.KutuphaneOzetMetniGetir();
+
+            if (_dgvListeOzeti != null)
+            {
+                _dgvListeOzeti.DataSource = null;
+                _dgvListeOzeti.DataSource = _yonetici.CalmaListeleri.ToList();
+            }
+
+            SeciliListeOzetiniYenile();
         }
 
         private void CalmaListeleriniGuncelle()
@@ -559,6 +648,24 @@ namespace Playlist
                     ? oncekiSecim
                     : 0;
             }
+
+            if (_dgvListeOzeti != null)
+            {
+                _dgvListeOzeti.DataSource = null;
+                _dgvListeOzeti.DataSource = _yonetici.CalmaListeleri.ToList();
+            }
+        }
+
+        private void SeciliListeOzetiniYenile()
+        {
+            CalmaListesi secili = _lstCalmaListeleri?.SelectedItem as CalmaListesi;
+            if (secili == null || _lblListeOzet == null) return;
+
+            _lblListeOzet.Text =
+                $"Liste: {secili.Ad}\n" +
+                $"Toplam Süre: {secili.ToplamSureFormatli()} ({secili.ToplamSureDakika:N1} dk)\n" +
+                $"Çevrimdışı Boyut: {secili.ToplamCevrimdisiBoyutMB():N2} MB\n" +
+                $"Toplam Telif: {secili.ToplamTelifGeliri():N2} ₺";
         }
 
         private void LstCalmaListeleri_SelectedIndexChanged(object sender, EventArgs e)
@@ -569,11 +676,16 @@ namespace Playlist
             _lstSeciliListeIcerikleri.DataSource = null;
             _lstSeciliListeIcerikleri.DataSource = secili.Icerikler.ToList();
 
-            _lblListeOzet.Text =
-                $"Liste: {secili.Ad}\n" +
-                $"Toplam Süre: {secili.ToplamSureFormatli()}\n" +
-                $"Çevrimdışı Boyut: {secili.ToplamCevrimdisiBoyutMB():N2} MB\n" +
-                $"Toplam Telif: {secili.ToplamTelifGeliri():N2} ₺";
+            SeciliListeOzetiniYenile();
+        }
+
+        private void DgvListeOzeti_CellClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0) return;
+
+            CalmaListesi secili = _dgvListeOzeti.Rows[e.RowIndex].DataBoundItem as CalmaListesi;
+            if (secili != null)
+                _lstCalmaListeleri.SelectedItem = secili;
         }
 
         private void CmbYeniTur_SelectedIndexChanged(object sender, EventArgs e)

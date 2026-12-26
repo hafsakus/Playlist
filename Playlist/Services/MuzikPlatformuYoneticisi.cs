@@ -92,7 +92,15 @@ namespace Playlist.Services
 
             return sorgu.ToList();
         }
+        public string KutuphaneOzetMetniGetir()
+        {
+            int toplamIcerik = _kutuphane.Count;
+            double toplamDakika = Math.Round(_kutuphane.Sum(x => x.SureSaniye) / 60.0, 1);
+            double toplamBoyut = Math.Round(_kutuphane.Sum(x => x.CevrimdisiBoyutMBHesapla()), 2);
+            double toplamTelif = Math.Round(_kutuphane.Sum(x => x.TelifGeliriHesapla()), 2);
 
+            return $"Kütüphane Toplamı: {toplamIcerik} içerik  |  {toplamDakika:N1} dk  |  {toplamBoyut:N2} MB  |  {toplamTelif:N2} ₺";
+        }
         private void OrnekVerileriYukle()
         {
             KutuphaneyeEkle(new Sarki("Kufi", "Duman", 235, "Kufi", "Rock", 1450));

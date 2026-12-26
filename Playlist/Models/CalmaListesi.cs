@@ -65,7 +65,11 @@ namespace Playlist.Models
         {
             return Math.Round(_icerikler.Sum(x => x.TelifGeliriHesapla()), 2);
         }
-
+        public int IcerikSayisi { get { return _icerikler.Count; } }
+        public string ToplamSure { get { return ToplamSureFormatli(); } }
+        public double ToplamSureDakika { get { return Math.Round(_icerikler.Sum(x => x.SureSaniye) / 60.0, 1); } }
+        public double ToplamBoyutMB { get { return ToplamCevrimdisiBoyutMB(); } }
+        public double ToplamTelif { get { return ToplamTelifGeliri(); } }
         public override string ToString()
         {
             return $"{Ad} ({_icerikler.Count} içerik)";
